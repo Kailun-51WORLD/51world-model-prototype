@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>51World Model 官网改版 · 高保真原型（三版）</title>
+<style>
+  :root{
+    --green:#8CC63F; --green-d:#7AB317; --ink:#1a1a1a; --gray:#6b7280;
+    --line:#e6e8eb; --bg:#f4f6f8; --blue:#2f6bff; --red:#f5455c; --beta:#2f8fff; --new:#23b26d;
+    --hl:#ff7a00;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--ink);}
+
+  /* ===== 顶部控制条 ===== */
+  .ctrl{position:sticky;top:0;z-index:100;background:#0f1822;color:#fff;padding:14px 28px;
+    display:flex;align-items:center;gap:24px;box-shadow:0 2px 12px rgba(0,0,0,.25);}
+  .ctrl .title{font-size:15px;font-weight:700;letter-spacing:.3px;}
+  .ctrl .title small{display:block;font-weight:400;color:#8aa;font-size:11px;margin-top:2px;}
+  .tabs{display:flex;gap:8px;margin-left:8px;}
+  .tab{padding:8px 16px;border-radius:8px;background:#1c2a38;color:#b9c6d2;font-size:13px;
+    cursor:pointer;border:1px solid transparent;transition:.15s;white-space:nowrap;}
+  .tab b{display:block;font-size:11px;color:#7f8fa0;font-weight:400;margin-top:1px;}
+  .tab:hover{background:#243443;}
+  .tab.active{background:var(--green);color:#10240a;border-color:var(--green);font-weight:700;}
+  .tab.active b{color:#2c4a14;}
+  .legend{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:#9fb0bf;}
+  .legend .dot{display:inline-flex;align-items:center;gap:6px;}
+  .legend .mk{width:18px;height:18px;border-radius:50%;background:var(--hl);color:#fff;
+    font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+
+  .stage{max-width:1180px;margin:26px auto 60px;padding:0 20px;}
+  .ver{display:none;} .ver.active{display:block;}
+
+  .vhead{margin:8px 0 22px;}
+  .vhead h2{font-size:21px;font-weight:800;}
+  .vhead h2 span{color:var(--green-d);}
+  .vhead p{color:var(--gray);font-size:13.5px;margin-top:6px;}
+
+  /* ===== 浏览器窗口框 ===== */
+  .frame{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(20,30,40,.12);
+    border:1px solid var(--line);margin-bottom:30px;}
+  .frame .bar{background:#e9edf1;padding:9px 14px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);}
+  .frame .bar i{width:11px;height:11px;border-radius:50%;display:inline-block;}
+  .frame .bar i.r{background:#ff5f57;}.frame .bar i.y{background:#febc2e;}.frame .bar i.g{background:#28c840;}
+  .frame .bar .url{margin-left:12px;background:#fff;border:1px solid #d6dbe0;border-radius:6px;
+    padding:4px 12px;font-size:11.5px;color:#6b7785;flex:1;max-width:420px;}
+  .frame .cap{font-size:11px;color:#8a97a3;margin-left:auto;}
+
+  /* ===== 改动标记 ===== */
+  .changed{position:relative;outline:2px dashed var(--hl);outline-offset:3px;border-radius:8px;
+    animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{outline-color:rgba(255,122,0,.45);}50%{outline-color:rgba(255,122,0,1);}}
+  .mark{position:absolute;top:-13px;left:-13px;width:26px;height:26px;border-radius:50%;
+    background:var(--hl);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;
+    justify-content:center;box-shadow:0 2px 8px rgba(255,122,0,.5);z-index:5;}
+  .badge-new{display:inline-block;background:var(--hl);color:#fff;font-size:10px;font-weight:700;
+    padding:1px 7px;border-radius:10px;vertical-align:middle;margin-left:8px;letter-spacing:.5px;}
+
+  /* ===== 51WORLD 首页导航 + hero ===== */
+  .w-nav{display:flex;align-items:center;padding:14px 30px;background:#fff;border-bottom:1px solid #eee;}
+  .w-logo{font-weight:800;font-size:19px;letter-spacing:1px;}
+  .w-logo b{background:#111;color:#fff;padding:1px 5px;border-radius:3px;margin-right:3px;}
+  .w-menu{display:flex;gap:26px;margin-left:42px;font-size:14px;color:#333;align-items:center;}
+  .w-menu a{color:#333;text-decoration:none;white-space:nowrap;}
+  .w-menu a.wm{color:var(--green-d);font-weight:700;}
+  .w-en{margin-left:auto;border:1.5px solid var(--green);color:var(--green-d);font-size:12px;
+    padding:4px 12px;border-radius:16px;font-weight:600;}
+  .w-hero{position:relative;min-height:300px;color:#fff;padding:54px 44px;
+    background:linear-gradient(120deg,#0c2330 0%,#11384a 45%,#0e2c3e 100%);overflow:hidden;}
+  .w-hero::after{content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 78% 40%,rgba(80,180,200,.22),transparent 55%);}
+  .w-hero .brand{font-size:30px;font-weight:300;letter-spacing:1px;opacity:.92;margin-bottom:18px;position:relative;}
+  .w-hero h1{font-size:40px;font-weight:800;line-height:1.25;position:relative;}
+  .w-hero .sub{font-size:16px;opacity:.85;margin-top:16px;position:relative;}
+  .w-hero .btns{margin-top:30px;display:flex;gap:14px;position:relative;}
+  .w-hero .btns span{background:var(--green);color:#10240a;font-weight:700;font-size:13px;
+    padding:10px 22px;border-radius:4px;}
+  .w-hero .btns span.ghost{background:rgba(255,255,255,.12);color:#fff;}
+  .slogan-tip{position:relative;display:inline-block;margin-top:10px;font-size:13px;color:#cfe;
+    background:rgba(140,198,63,.16);border:1px solid rgba(140,198,63,.5);padding:5px 12px;border-radius:14px;}
+
+  /* ===== 51AES 产品页 ===== */
+  .a-nav{display:flex;align-items:center;padding:16px 30px;background:#fff;border-bottom:2px solid #111;}
+  .a-logo{font-weight:800;font-size:17px;letter-spacing:.5px;}
+  .a-menu{display:flex;gap:34px;margin-left:44px;font-size:15px;color:#222;font-weight:600;}
+  .a-menu a{text-decoration:none;color:#222;}
+  .a-menu a.on{border-bottom:3px solid #111;padding-bottom:4px;}
+  .a-body{display:flex;min-height:430px;}
+  .a-side{width:210px;background:#f6f7f9;border-right:1px solid var(--line);padding:22px 0;}
+  .a-side .it{padding:14px 24px;border-left:3px solid transparent;cursor:default;}
+  .a-side .it .t{font-weight:700;font-size:15px;}
+  .a-side .it .d{font-size:12px;color:#9aa3ad;margin-top:2px;}
+  .a-side .it.on{background:#fff;border-left-color:var(--green);}
+  .a-side .it.on .t{color:var(--green-d);}
+  .a-main{flex:1;padding:26px 30px;}
+  .a-banner{border-left:4px solid var(--blue);background:#f3f6fb;border-radius:6px;padding:16px 20px;
+    font-size:14px;line-height:1.75;color:#2a3340;}
+  .a-banner b{color:#111;}
+
+  .grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:16px;margin-top:22px;}
+  .visual{grid-row:span 2;border:1.5px dashed #c7cfd8;border-radius:12px;background:#f7f9fb;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#8a97a3;padding:20px;}
+  .visual .ico{font-size:0;width:54px;height:54px;border-radius:12px;background:#dfe6ec;margin-bottom:12px;
+    position:relative;}
+  .visual .ico::before{content:'';position:absolute;inset:14px;border-radius:6px;
+    background:repeating-linear-gradient(45deg,#aab6c0 0 4px,#cdd6dd 4px 8px);}
+  .visual .vt{font-weight:700;color:#5a6571;font-size:15px;}
+  .visual .vd{font-size:12px;margin-top:6px;line-height:1.6;}
+  .mcard{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff;transition:.15s;}
+  .mcard:hover{box-shadow:0 6px 18px rgba(30,40,50,.08);transform:translateY(-2px);}
+  .mcard .h{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;}
+  .mcard .h .play{color:#111;font-size:11px;}
+  .mcard .h .pill{font-size:10px;font-weight:700;padding:1px 7px;border-radius:6px;color:#fff;margin-left:auto;}
+  .pill.hot{background:var(--red);}.pill.beta{background:var(--beta);}.pill.new{background:var(--new);}
+  .mcard .x{font-size:12.5px;color:#7a838d;margin-top:8px;line-height:1.65;}
+
+  /* World Model 版块（Aes主入口） */
+  .wm-sec{padding:34px 36px;background:linear-gradient(105deg,#0e2230,#15384a);color:#fff;position:relative;overflow:hidden;}
+  .wm-sec::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 82% 30%,rgba(90,190,210,.25),transparent 55%);}
+  .wm-sec .k{font-size:12px;letter-spacing:2px;color:var(--green);font-weight:700;position:relative;}
+  .wm-sec h3{font-size:26px;font-weight:800;margin:8px 0 10px;position:relative;}
+  .wm-sec .lead{font-size:14px;opacity:.86;max-width:760px;line-height:1.8;position:relative;}
+  .wm-sec .caps{display:flex;gap:10px;margin-top:18px;position:relative;flex-wrap:wrap;}
+  .wm-sec .caps span{background:rgba(255,255,255,.1);border:1px solid rgba(140,198,63,.4);
+    padding:7px 16px;border-radius:20px;font-size:13px;}
+  .wm-sec .cta{margin-top:22px;position:relative;}
+  .wm-sec .cta span{background:var(--green);color:#10240a;font-weight:700;font-size:13px;padding:10px 22px;border-radius:4px;}
+
+  /* 产品矩阵 / 三支柱表 */
+  .matrix{margin-top:22px;}
+  .matrix h4{font-size:14px;font-weight:700;margin-bottom:10px;color:#333;}
+  table.mx{width:100%;border-collapse:collapse;font-size:13px;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  table.mx th,table.mx td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.mx th{background:#f3f5f7;color:#5a6571;font-weight:600;font-size:12.5px;}
+  table.mx td.k{font-weight:700;white-space:nowrap;color:#222;}
+  table.mx tr:last-child td{border-bottom:none;}
+
+  /* 改动说明侧栏 */
+  .ann{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:30px;}
+  .ann h3{font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .ann h3::before{content:'';width:4px;height:16px;background:var(--hl);border-radius:2px;}
+  .ann ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .ann li{font-size:12.5px;color:#5a6571;line-height:1.6;padding-left:32px;position:relative;}
+  .ann li .n{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--hl);
+    color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .ann li b{color:#1a1a1a;}
+  .secline{font-size:13px;font-weight:700;color:#8a97a3;margin:6px 0 12px;letter-spacing:1px;}
+  /* 改动点4 论述区 */
+  .thesis{padding:26px 30px;}
+  .thesis .naming{background:#fff;border:1px dashed #c7cfd8;border-radius:10px;padding:18px 20px;font-size:13.5px;line-height:1.9;color:#3a4450;}
+  .thesis .naming b{color:#111;}
+  .thesis .q{border-left:3px solid var(--green);background:#f6f9f0;padding:16px 20px;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.9;color:#3a4450;}
+  .thesis .q b{color:#111;}
+  .thesis .why{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .thesis .why .w{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.6;color:#5a6571;}
+  .thesis .why .w b{display:block;margin-bottom:4px;color:var(--green-d);}
+  /* 改动点4 完整产品页嵌入 */
+  .fullpage{border:0;width:100%;height:760px;display:block;background:#fff;border-radius:8px;}
+  .fp-cap{font-size:12px;color:#8a97a3;margin-bottom:10px;}
+  .fp-cap b{color:var(--green-d);}
+  @media(max-width:880px){.ann ul{grid-template-columns:1fr;}.grid{grid-template-columns:1fr;}.visual{grid-row:auto;}.thesis .why{grid-template-columns:1fr;}.fullpage{height:620px;}}
+</style>
+</head>
+<body>
+
+<!-- 控制条 -->
+<div class="ctrl">
+  <div class="title">51World Model 官网改版 · 高保真原型
+    <small>风格参考 51world.com.cn / 51aes.com · 橙色标记 = 本次改动点</small></div>
+  <div class="tabs">
+    <div class="tab active" data-v="1" onclick="sw(1)">版本一<b>贴合公众号</b></div>
+    <div class="tab" data-v="2" onclick="sw(2)">版本二<b>聚焦模拟器</b></div>
+    <div class="tab" data-v="3" onclick="sw(3)">版本三<b>三位一体</b></div>
+  </div>
+  <div class="legend">
+    <span class="dot"><span class="mk">1</span>首页入口</span>
+    <span class="dot"><span class="mk">2</span>Aes版块</span>
+    <span class="dot"><span class="mk">3</span>产品Tab</span>
+    <span class="dot"><span class="mk">4</span>完整产品页</span>
+  </div>
+</div>
+
+<div class="stage">
+
+<!-- ============ 版本一 ============ -->
+<section class="ver active" id="v1">
+  <div class="vhead"><h2>版本一 · <span>完全贴合公众号</span></h2>
+    <p>定位沿用已发布口径"全球首款物理直觉世界模型"，零争议、最快上线，适合周四保底。</p></div>
+
+  <div class="ann"><h3>本版改动一览</h3><ul>
+    <li><span class="n">1</span><b>51WORLD 首页导航</b>新增 World Model 入口 + slogan"打通具身应用最后一公里"</li>
+    <li><span class="n">2</span><b>51AES 主入口页</b>新增 World Model 版块（标题/定位/三大能力/CTA）</li>
+    <li><span class="n">3</span><b>51AES 产品页</b>新增 World Model Tab 与四大模块卡片 + 产品矩阵</li>
+    <li><span class="n">4</span><b>World Model 完整产品介绍页</b>按"全球首款物理直觉世界模型"理念展开的成品详情页</li>
+  </ul></div>
+
+  <div class="secline">改动点 1 · 51WORLD 官网首页</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51world.com.cn</div><span class="cap">首页 · 导航新增入口</span></div>
+    <div class="w-nav">
+      <div class="w-logo"><b>51</b>WORLD</div>
+      <div class="w-menu">
+        <a>首页</a><a>Aes数字孪生</a><a>Sim合成数据与仿真</a><a>Earth数字地球</a>
+        <span class="changed" style="display:inline-flex;align-items:center;padding:4px 8px;"><span class="mark">1</span><a class="wm">World Model</a></span>
+        <a>地球克隆计划</a><a>关于我们</a>
+      </div><div class="w-en">EN</div>
+    </div>
+    <div class="w-hero">
+      <div class="brand">51World Model</div>
+      <h1>全球首款"物理直觉"世界模型</h1>
+      <div class="sub">为物理AI提供底层支撑，打通具身智能从"表演"到"上岗"最后一公里</div>
+      <div class="changed" style="margin-top:14px;width:fit-content;padding:2px;"><span class="mark">1</span>
+        <span class="slogan-tip">导航 slogan：打通具身应用最后一公里</span></div>
+      <div class="btns"><span>了解更多</span><span class="ghost">播放视频</span></div>
+    </div>
+  </div>
+
+  <div class="secline">改动点 2 · 51AES 主入口页新增 World Model 版块</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51aes.com</div><span class="cap">主入口 · 产品矩阵区</span></div>
+    <div class="changed" style="margin:14px;"><span class="mark">2</span>
+      <div class="wm-sec">
+        <div class="k">51WORLD MODEL</div>
+        <h3>全球首款"物理直觉"世界模型 <span class="badge-new">NEW</span></h3>
+        <div class="lead">将真实物理规律与参数内嵌至推理底层，为物理AI提供底层支撑；让具身智能在进入现场前先于高保真孪生环境完成训练与验证，实现从"会表演"到"能干活"的跨越。</div>
+        <div class="caps"><span>重建与生成</span><span>训练与部署</span><span>预测与规划</span></div>
+        <div class="cta"><span>了解详情 ＞</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="secline">改动点 3 · 51AES 产品页新增 World Model Tab</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51aes.com/products</div><span class="cap">产品 · 新增 Tab + 四大模块</span></div>
+    <div class="a-nav"><div class="a-logo">51 WORLD | 51AES</div>
+      <div class="a-menu"><a>首页</a><a class="on">产品 ▾</a><a>解决方案 ▾</a><a>行业案例 ▾</a></div></div>
+    <div class="a-body">
+      <div class="a-side">
+        <div class="it"><div class="t">AES</div><div class="d">数字孪生基座</div></div>
+        <div class="it"><div class="t">WDP</div><div class="d">开发者平台</div></div>
+        <div class="changed" style="margin:6px;"><span class="mark">3</span>
+          <div class="it on"><div class="t">World Model</div><div class="d">世界模型平台</div></div></div>
+      </div>
+      <div class="a-main">
+        <div class="a-banner"><b>51World Model</b> 依托物理AI技术，提供"仿真评测、数据训练、运营管控"全生命周期能力。打通各式异构具身机器人从『表演』到『上岗』最后一公里，跨越虚实边界构建硅基协同军团。</div>
+        <div class="grid">
+          <div class="visual"><div class="ico"></div><div class="vt">视觉配图区</div><div class="vd">具身巡检狗 / 工作车<br>结合 UI 光效叠加的半实机图</div></div>
+          <div class="mcard"><div class="h"><span class="play">▶</span> 产品介绍</div><div class="x">查看 51World Model 产品全景概览及应用价值参数。</div></div>
+          <div class="mcard"><div class="h"><span class="play">▶</span> Testing 选型评测<span class="pill hot">Hot</span></div><div class="x">在孪生真实场景同场竞技，统一采购仿真基准评价体系。</div></div>
+          <div class="mcard"><div class="h"><span class="play">▶</span> Training 仿真训练<span class="pill beta">Beta</span></div><div class="x">长尾故障场景无限预演合成，驱动具身大模型自我进化。</div></div>
+          <div class="mcard"><div class="h"><span class="play">▶</span> Operations 运营管理<span class="pill new">New</span></div><div class="x">全球资产一屏统管，防撞避让、智能调度与工单全流闭环。</div></div>
+        </div>
+        <div class="matrix"><h4>产品矩阵（51World Model 为整体品牌名，统领矩阵）</h4>
+          <table class="mx"><tr><th>产品</th><th>定位</th></tr>
+            <tr><td class="k">51AES</td><td>全要素物理仿真底座（合成数据与仿真平台）</td></tr>
+            <tr><td class="k">51Claw</td><td>具身智能底座系统（强化学习 + 物理引擎）</td></tr>
+            <tr><td class="k">Aperdata</td><td>具身智能数据训练场（合成数据燃料）</td></tr>
+            <tr><td class="k">Clonova</td><td>空间智能平台</td></tr>
+          </table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="secline">改动点 4 · World Model 完整产品介绍页（版本一理念 · 全球首款物理直觉世界模型）</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51aes.com/products/world-model</div><span class="cap">点击四大模块后的完整详情页</span></div>
+    <div style="padding:14px;">
+      <div class="fp-cap"><b>成品预览：</b>该版本理念展开的完整 World Model 产品页（含 Hero / 三大能力 / 四大模块 / 全生命周期 / 产品矩阵 / 应用场景 / 接入方式），可在框内滚动浏览</div>
+      <iframe class="fullpage" src="world-model-v1.html" title="版本一完整产品页" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 版本二 ============ -->
+<section class="ver" id="v2">
+  <div class="vhead"><h2>版本二 · <span>聚焦模拟器（李飞飞三层框架）</span></h2>
+    <p>承认只做"模拟器"一层，技术最诚实，与 51AES 全要素物理仿真底座能力真实吻合，适合中期主叙事。</p></div>
+
+  <div class="ann"><h3>本版改动一览</h3><ul>
+    <li><span class="n">1</span><b>51WORLD 首页导航</b>新增 World Model 入口 + slogan"物理AI的底层模拟器"</li>
+    <li><span class="n">2</span><b>51AES 主入口页</b>新增版块，定位改为"物理AI核心模拟器"</li>
+    <li><span class="n">3</span><b>51AES 产品页</b>新增 Tab，能力与矩阵按"模拟器层"重构 + 技术背景</li>
+    <li><span class="n">4</span><b>World Model 完整产品介绍页</b>按"物理AI底层模拟器"理念展开的成品详情页</li>
+  </ul></div>
+
+  <div class="secline">改动点 1 · 51WORLD 官网首页</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51world.com.cn</div><span class="cap">首页 · 导航新增入口</span></div>
+    <div class="w-nav"><div class="w-logo"><b>51</b>WORLD</div>
+      <div class="w-menu"><a>首页</a><a>Aes数字孪生</a><a>Sim合成数据与仿真</a><a>Earth数字地球</a>
+        <span class="changed" style="display:inline-flex;align-items:center;padding:4px 8px;"><span class="mark">1</span><a class="wm">World Model</a></span>
+        <a>地球克隆计划</a><a>关于我们</a></div><div class="w-en">EN</div></div>
+    <div class="w-hero">
+      <div class="brand">51World Model</div>
+      <h1>物理AI的底层模拟器</h1>
+      <div class="sub">基于李飞飞"渲染-模拟-规划"框架，聚焦模拟器（Simulator）核心层，输出可计算、可交互、符合物理规律的环境状态</div>
+      <div class="changed" style="margin-top:14px;width:fit-content;padding:2px;"><span class="mark">1</span>
+        <span class="slogan-tip">导航 slogan：物理AI的底层模拟器</span></div>
+      <div class="btns"><span>了解更多</span><span class="ghost">播放视频</span></div>
+    </div>
+  </div>
+
+  <div class="secline">改动点 2 · 51AES 主入口页新增 World Model 版块</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51aes.com</div><span class="cap">主入口 · 产品矩阵区</span></div>
+    <div class="changed" style="margin:14px;"><span class="mark">2</span>
+      <div class="wm-sec">
+        <div class="k">51WORLD MODEL · SIMULATOR</div>
+        <h3>物理AI的底层模拟器 <span class="badge-new">NEW</span></h3>
+        <div class="lead">在李飞飞"渲染-模拟-规划"世界模型框架下，聚焦模拟器这一核心层，为物理AI提供可计算、可交互、符合物理规律的环境状态，是连接渲染与规划的桥梁。</div>
+        <div class="caps"><span>物理一致性模拟</span><span>大规模强化学习训练场</span><span>渲染与规划连接器</span></div>
+        <div class="cta"><span>了解详情 ＞</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="secline">改动点 3 · 51AES 产品页新增 World Model Tab</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51aes.com/products</div><span class="cap">产品 · Tab 按模拟器逻辑重构</span></div>
+    <div class="a-nav"><div class="a-logo">51 WORLD | 51AES</div>
+      <div class="a-menu"><a>首页</a><a class="on">产品 ▾</a><a>解决方案 ▾</a><a>行业案例 ▾</a></div></div>
+    <div class="a-body">
+      <div class="a-side">
+        <div class="it"><div class="t">AES</div><div class="d">数字孪生基座</div></div>
+        <div class="it"><div class="t">WDP</div><div class="d">开发者平台</div></div>
+        <div class="changed" style="margin:6px;"><span class="mark">3</span>
+          <div class="it on"><div class="t">World Model</div><div class="d">物理AI底层模拟器</div></div></div>
+      </div>
+      <div class="a-main">
+        <div class="a-banner"><b>51World Model</b> 聚焦世界模型三大功能中的<b>模拟器（Simulator）</b>层 —— 输出符合几何、物理、动力学一致性的环境状态，为大规模强化学习提供低成本、高并发训练场。模拟器关注最少却最关键，是物理AI真正的"地基"。</div>
+        <div class="grid">
+          <div class="visual"><div class="ico"></div><div class="vt">模拟器示意</div><div class="vd">物理一致的环境状态输出<br>连接渲染与规划的结构骨架</div></div>
+          <div class="mcard"><div class="h"><span class="play">▶</span> 产品介绍</div><div class="x">查看 51World Model 模拟器层全景与物理一致性指标。</div></div>
+          <div class="mcard"><div class="h"><span class="play">▶</span> 物理一致性模拟<span class="pill hot">Hot</span></div><div class="x">输出符合几何/物理/动力学一致性的环境状态，仿真与真实对齐。</div></div>
+          <div class="mcard"><div class="h"><span class="play">▶</span> 强化学习训练场<span class="pill beta">Beta</span></div><div class="x">低成本、高并发，测试现实中危险或难以复现的长尾场景。</div></div>
+          <div class="mcard"><div class="h"><span class="play">▶</span> 渲染规划连接器<span class="pill new">New</span></div><div class="x">向上支撑渲染的物理正确，向下为规划提供可交互环境反馈。</div></div>
+        </div>
+        <div class="matrix"><h4>产品矩阵（51World Model = 模拟器层；渲染/规划交合作伙伴）</h4>
+          <table class="mx"><tr><th>产品</th><th>在世界模型框架中的定位</th></tr>
+            <tr><td class="k">51World Model</td><td>模拟器 Simulator —— 物理AI核心层</td></tr>
+            <tr><td class="k">51AES</td><td>模拟器技术底座 —— 全要素物理仿真底座</td></tr>
+            <tr><td class="k">51Claw</td><td>模拟器上的训练框架 —— 强化学习具身底座</td></tr>
+            <tr><td class="k">Aperdata</td><td>模拟器的数据燃料 —— 数据训练场</td></tr>
+            <tr><td class="k">渲染器 / 规划器</td><td>合作伙伴（视觉保真度 / 输出动作）</td></tr>
+          </table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="secline">改动点 4 · World Model 完整产品介绍页（版本二理念 · 物理AI底层模拟器）</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51aes.com/products/world-model</div><span class="cap">点击后的完整详情页 · 模拟器理念</span></div>
+    <div style="padding:14px;">
+      <div class="fp-cap"><b>成品预览：</b>聚焦模拟器理念的完整 World Model 产品页（含三大核心价值 / 李飞飞三层框架 / 模拟器层产品矩阵），可在框内滚动浏览</div>
+      <iframe class="fullpage" src="world-model-v2.html" title="版本二完整产品页" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 版本三 ============ -->
+<section class="ver" id="v3">
+  <div class="vhead"><h2>版本三 · <span>三位一体（渲染+模拟+规划全做）</span></h2>
+    <p>宣称同时具备三大能力的完整闭环，野心与壁垒最大，需自证渲染/规划能力，适合远期旗舰叙事。</p></div>
+
+  <div class="ann"><h3>本版改动一览</h3><ul>
+    <li><span class="n">1</span><b>51WORLD 首页导航</b>新增 World Model 入口 + slogan"集渲染·模拟·规划于一体"</li>
+    <li><span class="n">2</span><b>51AES 主入口页</b>新增版块，定位"完整世界模型体系"含三大支柱</li>
+    <li><span class="n">3</span><b>51AES 产品页</b>新增 Tab，三支柱对照表 + 矩阵按三层重定位</li>
+    <li><span class="n">4</span><b>World Model 完整产品介绍页</b>按"完整世界模型体系三位一体"理念展开的成品详情页</li>
+  </ul></div>
+
+  <div class="secline">改动点 1 · 51WORLD 官网首页</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51world.com.cn</div><span class="cap">首页 · 导航新增入口</span></div>
+    <div class="w-nav"><div class="w-logo"><b>51</b>WORLD</div>
+      <div class="w-menu"><a>首页</a><a>Aes数字孪生</a><a>Sim合成数据与仿真</a><a>Earth数字地球</a>
+        <span class="changed" style="display:inline-flex;align-items:center;padding:4px 8px;"><span class="mark">1</span><a class="wm">World Model</a></span>
+        <a>地球克隆计划</a><a>关于我们</a></div><div class="w-en">EN</div></div>
+    <div class="w-hero">
+      <div class="brand">51World Model</div>
+      <h1>物理AI的完整世界模型体系</h1>
+      <div class="sub">集渲染器、模拟器、规划器于一体，覆盖从视觉生成、物理仿真到智能决策的完整闭环</div>
+      <div class="changed" style="margin-top:14px;width:fit-content;padding:2px;"><span class="mark">1</span>
+        <span class="slogan-tip">导航 slogan：集渲染·模拟·规划于一体</span></div>
+      <div class="btns"><span>了解三大能力</span><span class="ghost">申请接入</span></div>
+    </div>
+  </div>
+
+  <div class="secline">改动点 2 · 51AES 主入口页新增 World Model 版块</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51aes.com</div><span class="cap">主入口 · 产品矩阵区</span></div>
+    <div class="changed" style="margin:14px;"><span class="mark">2</span>
+      <div class="wm-sec">
+        <div class="k">51WORLD MODEL · FULL STACK</div>
+        <h3>物理AI的完整世界模型体系 <span class="badge-new">NEW</span></h3>
+        <div class="lead">同时具备渲染器、模拟器、规划器三大核心能力，覆盖从视觉生成、物理仿真到智能决策的完整闭环，无需拼凑多家产品，打通具身智能从"表演"到"上岗"最后一公里。</div>
+        <div class="caps"><span>渲染器 · 看起来真实</span><span>模拟器 · 算起来正确</span><span>规划器 · 动起来精准</span></div>
+        <div class="cta"><span>了解详情 ＞</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="secline">改动点 3 · 51AES 产品页新增 World Model Tab</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51aes.com/products</div><span class="cap">产品 · 三支柱对照 + 矩阵</span></div>
+    <div class="a-nav"><div class="a-logo">51 WORLD | 51AES</div>
+      <div class="a-menu"><a>首页</a><a class="on">产品 ▾</a><a>解决方案 ▾</a><a>行业案例 ▾</a></div></div>
+    <div class="a-body">
+      <div class="a-side">
+        <div class="it"><div class="t">AES</div><div class="d">数字孪生基座</div></div>
+        <div class="it"><div class="t">WDP</div><div class="d">开发者平台</div></div>
+        <div class="changed" style="margin:6px;"><span class="mark">3</span>
+          <div class="it on"><div class="t">World Model</div><div class="d">完整世界模型体系</div></div></div>
+      </div>
+      <div class="a-main">
+        <div class="a-banner"><b>51World Model</b> 集<b>渲染器、模拟器、规划器</b>于一体，覆盖视觉生成、物理仿真到智能决策的完整闭环。三者底层共用一套世界知识，边界正不断消融，终极形态是统一的世界基础模型。</div>
+        <div class="matrix" style="margin-top:22px;"><h4>三大支柱对照</h4>
+          <table class="mx"><tr><th></th><th>渲染器 Renderer</th><th>模拟器 Simulator</th><th>规划器 Planner</th></tr>
+            <tr><td class="k">输出</td><td>像素/观测（给人看）</td><td>状态（给机器算）</td><td>动作（给机器执行）</td></tr>
+            <tr><td class="k">核心指标</td><td>视觉保真度</td><td>几何/物理/动力学一致性</td><td>决策准确性与泛化</td></tr>
+            <tr><td class="k">对应产品</td><td>51AES 视觉渲染引擎</td><td>51World Model 核心</td><td>51Claw 决策系统</td></tr>
+            <tr><td class="k">一句话</td><td>看起来真实</td><td>算起来正确</td><td>动起来精准</td></tr>
+          </table></div>
+        <div class="matrix"><h4>产品矩阵（51World Model = 总品牌，统领三层）</h4>
+          <table class="mx"><tr><th>产品</th><th>在世界模型框架中的定位</th></tr>
+            <tr><td class="k">51World Model</td><td>完整世界模型体系，统领渲染/模拟/规划</td></tr>
+            <tr><td class="k">51AES</td><td>渲染器 + 模拟器底座（全要素物理仿真底座）</td></tr>
+            <tr><td class="k">51Claw</td><td>规划器（强化学习具身决策系统）</td></tr>
+            <tr><td class="k">Aperdata</td><td>数据燃料（为三大模型供训练数据）</td></tr>
+          </table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="secline">改动点 4 · World Model 完整产品介绍页（版本三理念 · 完整世界模型体系）</div>
+  <div class="frame">
+    <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><div class="url">51aes.com/products/world-model</div><span class="cap">点击后的完整详情页 · 三位一体</span></div>
+    <div style="padding:14px;">
+      <div class="fp-cap"><b>成品预览：</b>三位一体理念的完整 World Model 产品页（含渲染/模拟/规划三大支柱 / 对照表 / 为什么选择 / 技术背景），可在框内滚动浏览</div>
+      <iframe class="fullpage" src="world-model-v3.html" title="版本三完整产品页" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+function sw(v){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.v==v));
+  document.querySelectorAll('.ver').forEach(s=>s.classList.remove('active'));
+  document.getElementById('v'+v).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

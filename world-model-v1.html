@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>51World Model | 物理AI世界模型平台 - 51AES</title>
+<style>
+  :root{
+    --green:#8CC63F; --green-d:#6fa524; --ink:#16202b; --gray:#6b7785;
+    --line:#e7eaee; --bg:#ffffff; --soft:#f5f7f9; --blue:#2f6bff;
+    --red:#f5455c; --beta:#2f8fff; --new:#23b26d; --dark:#0d1b26;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;color:var(--ink);
+    background:var(--bg);line-height:1.7;}
+  a{text-decoration:none;color:inherit;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px;}
+
+  /* ===== 顶部导航 ===== */
+  header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(8px);border-bottom:2px solid #111;}
+  .nav-in{max-width:1200px;margin:0 auto;padding:15px 24px;display:flex;align-items:center;}
+  .brand{font-weight:800;font-size:18px;letter-spacing:.5px;}
+  .brand b{background:#111;color:#fff;padding:1px 6px;border-radius:4px;margin-right:4px;}
+  nav.menu{display:flex;gap:34px;margin-left:46px;font-size:15px;font-weight:600;}
+  nav.menu a{position:relative;padding:4px 0;}
+  nav.menu a.on{color:#111;}
+  nav.menu a.on::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:3px;background:#111;}
+  .nav-cta{margin-left:auto;display:flex;gap:12px;align-items:center;}
+  .nav-cta .en{border:1.5px solid var(--green);color:var(--green-d);font-size:12px;padding:5px 13px;border-radius:16px;font-weight:600;}
+  .nav-cta .btn{background:var(--green);color:#16300a;font-size:13px;font-weight:700;padding:8px 18px;border-radius:6px;}
+
+  /* ===== 主体两栏 ===== */
+  .layout{display:flex;max-width:1200px;margin:0 auto;}
+  aside.side{width:218px;flex-shrink:0;border-right:1px solid var(--line);padding:26px 0;position:sticky;top:62px;align-self:flex-start;height:calc(100vh - 62px);overflow:auto;}
+  aside .it{padding:13px 24px;border-left:3px solid transparent;display:block;}
+  aside .it .t{font-weight:700;font-size:15px;}
+  aside .it .d{font-size:12px;color:#9aa3ad;margin-top:2px;}
+  aside .it.on{background:var(--soft);border-left-color:var(--green);}
+  aside .it.on .t{color:var(--green-d);}
+  aside .it:hover:not(.on){background:#fafbfc;}
+  aside .sep{height:1px;background:var(--line);margin:14px 24px;}
+  aside .anchors{padding:6px 24px;}
+  aside .anchors a{display:block;font-size:13px;color:#7a838d;padding:6px 0;}
+  aside .anchors a:hover{color:var(--green-d);}
+
+  main{flex:1;min-width:0;}
+
+  /* ===== Hero ===== */
+  .hero{position:relative;color:#fff;padding:64px 48px;overflow:hidden;
+    background:linear-gradient(120deg,#0a1f2c 0%,#0f3346 50%,#0b2434 100%);}
+  .hero::after{content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 80% 35%,rgba(90,190,210,.25),transparent 55%),
+               radial-gradient(circle at 15% 80%,rgba(140,198,63,.14),transparent 50%);}
+  .hero .tag{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--green);
+    border:1px solid rgba(140,198,63,.5);border-radius:20px;padding:5px 14px;position:relative;font-weight:600;}
+  .hero h1{font-size:42px;font-weight:800;line-height:1.25;margin:18px 0 0;position:relative;}
+  .hero h1 em{font-style:normal;color:var(--green);}
+  .hero .sub{font-size:16px;opacity:.86;margin-top:16px;max-width:680px;position:relative;line-height:1.8;}
+  .hero .btns{margin-top:30px;display:flex;gap:14px;position:relative;flex-wrap:wrap;}
+  .hero .btns a{font-size:14px;font-weight:700;padding:12px 26px;border-radius:6px;}
+  .hero .btns .p{background:var(--green);color:#16300a;}
+  .hero .btns .g{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);}
+  .hero .stats{display:flex;gap:42px;margin-top:38px;position:relative;flex-wrap:wrap;}
+  .hero .stats .s b{font-size:30px;font-weight:800;color:#fff;}
+  .hero .stats .s span{display:block;font-size:12.5px;opacity:.7;margin-top:2px;}
+
+  /* ===== 通用 section ===== */
+  section.blk{padding:56px 48px;border-bottom:1px solid var(--line);}
+  .kicker{font-size:13px;letter-spacing:2px;color:var(--green-d);font-weight:700;}
+  .h2{font-size:27px;font-weight:800;margin:8px 0 6px;}
+  .lead{color:var(--gray);font-size:14.5px;max-width:760px;}
+
+  /* banner 引言 */
+  .banner{border-left:4px solid var(--blue);background:#f3f6fb;border-radius:8px;
+    padding:18px 22px;font-size:14.5px;line-height:1.85;color:#2a3340;margin-top:6px;}
+  .banner b{color:#111;}
+
+  /* 三大能力 */
+  .caps3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px;}
+  .cap{border:1px solid var(--line);border-radius:14px;padding:24px 22px;transition:.18s;background:#fff;}
+  .cap:hover{box-shadow:0 10px 26px rgba(20,40,60,.08);transform:translateY(-3px);border-color:#dbe6c9;}
+  .cap .no{font-size:13px;font-weight:800;color:var(--green-d);}
+  .cap h3{font-size:18px;font-weight:700;margin:8px 0 8px;}
+  .cap p{font-size:13.5px;color:var(--gray);line-height:1.7;}
+
+  /* 四大模块 */
+  .mods{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:18px;margin-top:30px;}
+  .visual{grid-row:span 2;border:1.5px dashed #c7cfd8;border-radius:16px;background:
+    linear-gradient(160deg,#f7f9fb,#eef3f7);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;color:#8a97a3;padding:28px;min-height:300px;}
+  .visual .ico{width:64px;height:64px;border-radius:16px;background:#dde6ec;margin-bottom:16px;position:relative;}
+  .visual .ico::before{content:'';position:absolute;inset:16px;border-radius:8px;
+    background:repeating-linear-gradient(45deg,#aab6c0 0 5px,#cdd6dd 5px 10px);}
+  .visual .vt{font-weight:700;color:#5a6571;font-size:16px;}
+  .visual .vd{font-size:12.5px;margin-top:8px;line-height:1.7;}
+  .mod{border:1px solid var(--line);border-radius:14px;padding:22px;background:#fff;transition:.18s;}
+  .mod:hover{box-shadow:0 10px 26px rgba(20,40,60,.08);transform:translateY(-3px);}
+  .mod .top{display:flex;align-items:center;gap:8px;}
+  .mod .top .ic{width:30px;height:30px;border-radius:8px;background:var(--soft);
+    display:flex;align-items:center;justify-content:center;color:var(--green-d);font-weight:800;font-size:14px;}
+  .mod .top h4{font-size:16px;font-weight:700;}
+  .mod .top .pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;color:#fff;margin-left:auto;letter-spacing:.5px;}
+  .pill.hot{background:var(--red);}.pill.beta{background:var(--beta);}.pill.new{background:var(--new);}
+  .mod p{font-size:13.5px;color:var(--gray);margin-top:12px;line-height:1.7;}
+  .mod ul{margin:12px 0 0;padding-left:0;list-style:none;}
+  .mod ul li{font-size:12.5px;color:#5a6571;padding-left:18px;position:relative;margin:5px 0;}
+  .mod ul li::before{content:'';position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--green);}
+
+  /* 链路图 */
+  .flow{display:flex;align-items:stretch;gap:0;margin-top:30px;flex-wrap:wrap;}
+  .flow .step{flex:1;min-width:150px;background:var(--soft);border:1px solid var(--line);
+    border-radius:12px;padding:18px;text-align:center;position:relative;}
+  .flow .step .n{font-size:12px;color:var(--green-d);font-weight:700;}
+  .flow .step .t{font-size:15px;font-weight:700;margin:4px 0;}
+  .flow .step .d{font-size:12px;color:var(--gray);}
+  .flow .arrow{display:flex;align-items:center;color:#c2ccd4;font-size:22px;padding:0 8px;}
+
+  /* 产品矩阵表 */
+  table.mx{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--line);
+    border-radius:12px;overflow:hidden;margin-top:28px;}
+  table.mx th,table.mx td{padding:14px 18px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.mx th{background:var(--soft);color:#5a6571;font-weight:600;font-size:13px;}
+  table.mx td.k{font-weight:700;white-space:nowrap;color:#16202b;}
+  table.mx td.k small{display:block;color:var(--green-d);font-size:11px;font-weight:600;margin-top:2px;}
+  table.mx tr:last-child td{border-bottom:none;}
+  table.mx tr:hover td{background:#fafcf7;}
+  .note{margin-top:14px;font-size:12.5px;color:#8a97a3;background:var(--soft);border-radius:8px;padding:12px 16px;}
+
+  /* 应用场景 */
+  .scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px;}
+  .scene{border:1px solid var(--line);border-radius:14px;padding:22px;background:#fff;transition:.18s;}
+  .scene:hover{border-color:#dbe6c9;box-shadow:0 8px 22px rgba(20,40,60,.07);}
+  .scene .hd{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .scene .hd .d{width:8px;height:8px;border-radius:50%;background:var(--green);}
+  .scene .star{font-size:10px;background:var(--red);color:#fff;padding:1px 7px;border-radius:8px;margin-left:auto;font-weight:700;}
+  .scene p{font-size:13px;color:var(--gray);margin-top:8px;line-height:1.65;}
+
+  /* 接入 */
+  .access{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px;}
+  .access .c{border:1px solid var(--line);border-radius:14px;padding:24px;background:#fff;}
+  .access .c h4{font-size:17px;font-weight:700;}
+  .access .c p{font-size:13.5px;color:var(--gray);margin-top:8px;}
+  .access .c code{display:block;background:var(--dark);color:#cfe8a8;border-radius:8px;
+    padding:14px 16px;font-size:12.5px;margin-top:14px;font-family:'Consolas','Courier New',monospace;overflow:auto;}
+
+  /* CTA 区 */
+  .cta-band{background:linear-gradient(120deg,#0d2330,#10384b);color:#fff;padding:54px 48px;text-align:center;position:relative;overflow:hidden;}
+  .cta-band::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(140,198,63,.18),transparent 60%);}
+  .cta-band h2{font-size:28px;font-weight:800;position:relative;}
+  .cta-band p{opacity:.82;margin-top:10px;font-size:14.5px;position:relative;}
+  .cta-band .btns{margin-top:26px;display:flex;gap:14px;justify-content:center;position:relative;flex-wrap:wrap;}
+  .cta-band .btns a{font-size:14px;font-weight:700;padding:12px 28px;border-radius:6px;}
+  .cta-band .btns .p{background:var(--green);color:#16300a;}
+  .cta-band .btns .g{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28);}
+
+  /* 页脚 */
+  footer{background:var(--dark);color:#9fb0bf;padding:42px 48px;}
+  .foot-in{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between;}
+  footer .col h5{color:#fff;font-size:14px;font-weight:700;margin-bottom:12px;}
+  footer .col a{display:block;font-size:13px;padding:4px 0;color:#9fb0bf;}
+  footer .col a:hover{color:var(--green);}
+  footer .brand-f{max-width:300px;}
+  footer .brand-f .lg{font-weight:800;font-size:18px;color:#fff;}
+  footer .brand-f .lg b{background:#fff;color:#0d1b26;padding:1px 6px;border-radius:4px;margin-right:4px;}
+  footer .brand-f p{font-size:12.5px;margin-top:12px;line-height:1.8;}
+  .copy{max-width:1200px;margin:30px auto 0;border-top:1px solid #1c2a36;padding-top:18px;font-size:12px;color:#6b7785;}
+
+  @media(max-width:980px){
+    aside.side{display:none;}
+    .mods,.caps3,.scenes,.access{grid-template-columns:1fr;}
+    .visual{grid-row:auto;min-height:200px;}
+    .hero h1{font-size:32px;}
+    section.blk,.hero{padding:40px 24px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- 导航 -->
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand"><b>51</b>WORLD | 51AES</div>
+    <nav class="menu">
+      <a href="#">首页</a>
+      <a href="#" class="on">产品</a>
+      <a href="#">解决方案</a>
+      <a href="#">行业案例</a>
+    </nav>
+    <div class="nav-cta">
+      <span class="en">EN</span>
+      <a class="btn" href="#access">申请接入</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- 左侧产品导航 -->
+  <aside class="side">
+    <a class="it" href="#"><div class="t">AES</div><div class="d">数字孪生基座</div></a>
+    <a class="it" href="#"><div class="t">WDP</div><div class="d">开发者平台</div></a>
+    <a class="it on" href="#"><div class="t">World Model</div><div class="d">世界模型平台</div></a>
+    <div class="sep"></div>
+    <div class="anchors">
+      <a href="#overview">产品概览</a>
+      <a href="#capabilities">三大能力</a>
+      <a href="#modules">四大模块</a>
+      <a href="#lifecycle">全生命周期</a>
+      <a href="#matrix">产品矩阵</a>
+      <a href="#scenes">应用场景</a>
+      <a href="#access">接入方式</a>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="overview">
+      <span class="tag">51WORLD MODEL · 物理直觉世界模型</span>
+      <h1>打通具身智能从"表演"到<em>"上岗"</em>的最后一公里</h1>
+      <div class="sub">51World Model 依托物理 AI 技术，将真实物理规律与参数内嵌至推理底层，提供"仿真评测、数据训练、运营管控"全生命周期能力。让各式异构具身机器人在进入现场之前，先于高保真孪生环境完成训练与验证，跨越虚实边界构建硅基协同军团。</div>
+      <div class="btns">
+        <a class="p" href="#modules">了解四大模块</a>
+        <a class="g" href="#access">申请接入</a>
+      </div>
+      <div class="stats">
+        <div class="s"><b>1400+</b><span>已服务企业客户</span></div>
+        <div class="s"><b>千台级</b><span>具身智能部署目标</span></div>
+        <div class="s"><b>19</b><span>覆盖国家和地区</span></div>
+        <div class="s"><b>6 大</b><span>物理 AI 应用领域</span></div>
+      </div>
+    </section>
+
+    <!-- 三大能力 -->
+    <section class="blk" id="capabilities">
+      <div class="kicker">CORE CAPABILITIES</div>
+      <div class="h2">围绕物理 AI 完整链路的三大能力</div>
+      <div class="lead">从真实场景重建，到孪生环境训练部署，再到符合因果物理一致性的预测规划，构成具身智能落地的完整闭环。</div>
+      <div class="caps3">
+        <div class="cap"><div class="no">01</div><h3>重建与生成</h3>
+          <p>基于真实场景数据，利用 3DGS / 4DGS 技术进行高精度重建，批量生成长尾与危险工况，为训练提供持续燃料。</p></div>
+        <div class="cap"><div class="no">02</div><h3>训练与部署</h3>
+          <p>在高保真物理孪生环境中完成大规模训练与策略迭代，验证通过后无缝部署至真实物理设备，进场即用。</p></div>
+        <div class="cap"><div class="no">03</div><h3>预测与规划</h3>
+          <p>生成与推演过程严格遵循因果物理一致性，提升机器人在复杂环境下的认知、决策与协同能力。</p></div>
+      </div>
+    </section>
+
+    <!-- 四大模块 -->
+    <section class="blk" id="modules">
+      <div class="kicker">PRODUCT MODULES</div>
+      <div class="h2">四大模块，覆盖具身落地全流程</div>
+      <div class="banner"><b>51World Model</b> 依托物理 AI 技术，提供"仿真评测、数据训练、运营管控"全生命周期能力。打通各式异构具身机器人从『表演』到『上岗』最后一公里，跨越虚实边界构建硅基协同军团。</div>
+      <div class="mods">
+        <div class="visual">
+          <div class="ico"></div>
+          <div class="vt">具身智能 · 孪生训练场</div>
+          <div class="vd">具身巡检狗 / 工作车<br>结合 UI 光效叠加的半实机演示</div>
+        </div>
+        <div class="mod">
+          <div class="top"><span class="ic">i</span><h4>产品介绍</h4></div>
+          <p>查看 51World Model 产品全景概览及应用价值参数，了解物理直觉世界模型如何为具身智能提供底层支撑。</p>
+          <ul><li>产品全景与能力地图</li><li>物理一致性核心指标</li></ul>
+        </div>
+        <div class="mod">
+          <div class="top"><span class="ic">T</span><h4>Testing 选型评测</h4><span class="pill hot">Hot</span></div>
+          <p>在孪生真实场景同场竞技，统一采购仿真基准评价体系，为不同机器人本体与算法提供可复现、可量化的横向评测。</p>
+          <ul><li>同场景多本体横向对比</li><li>可复现的采购选型基准</li></ul>
+        </div>
+        <div class="mod">
+          <div class="top"><span class="ic">R</span><h4>Training 仿真训练</h4><span class="pill beta">Beta</span></div>
+          <p>长尾故障场景无限预演合成，在高保真孪生环境中驱动具身大模型自我进化，进入现场前完成训练与迭代。</p>
+          <ul><li>长尾 / 危险工况批量生成</li><li>孪生环境策略自我进化</li></ul>
+        </div>
+        <div class="mod">
+          <div class="top"><span class="ic">O</span><h4>Operations 运营管理</h4><span class="pill new">New</span></div>
+          <p>全球资产一屏统管，防撞避让、智能调度与工单全流闭环，解决"移动信息孤岛"，实现系统级协同。</p>
+          <ul><li>全时监控与智能调度</li><li>防撞避让 + 工单闭环</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 全生命周期 -->
+    <section class="blk" id="lifecycle">
+      <div class="kicker">LIFECYCLE</div>
+      <div class="h2">从重建到上岗的全生命周期</div>
+      <div class="lead">把真实世界转化为可训练、可仿真、可验证的数字环境，将井下等高危验证从"不可控"转为"可控、可复现、可迭代"。</div>
+      <div class="flow">
+        <div class="step"><div class="n">STEP 1</div><div class="t">场景重建</div><div class="d">真实场景 3DGS/4DGS 高精度还原</div></div>
+        <div class="arrow">＞</div>
+        <div class="step"><div class="n">STEP 2</div><div class="t">数据训练</div><div class="d">长尾工况合成 + 孪生环境训练</div></div>
+        <div class="arrow">＞</div>
+        <div class="step"><div class="n">STEP 3</div><div class="t">仿真评测</div><div class="d">同场竞技，基准化验证</div></div>
+        <div class="arrow">＞</div>
+        <div class="step"><div class="n">STEP 4</div><div class="t">部署上岗</div><div class="d">进场即用 + 运营管控闭环</div></div>
+      </div>
+    </section>
+
+    <!-- 产品矩阵 -->
+    <section class="blk" id="matrix">
+      <div class="kicker">PRODUCT MATRIX</div>
+      <div class="h2">51World Model 产品矩阵</div>
+      <div class="lead">51World Model 作为整体品牌名称，统领以下产品矩阵，共同支撑具身智能从仿真训练到真实部署的完整链路。</div>
+      <table class="mx">
+        <tr><th style="width:200px;">产品</th><th>定位</th></tr>
+        <tr><td class="k">51AES<small>全要素物理仿真底座</small></td><td>合成数据与仿真平台，提供高渲染、全语义、全要素的数字孪生空间智能底座。</td></tr>
+        <tr><td class="k">51Claw<small>具身智能底座系统</small></td><td>基于强化学习与物理引擎的具身智能底座，支撑机器人控制策略训练。</td></tr>
+        <tr><td class="k">Aperdata<small>具身合成数据</small></td><td>具身智能数据训练场，为具身训练提供源源不断的合成数据燃料。</td></tr>
+        <tr><td class="k">Clonova<small>空间智能平台</small></td><td>空间智能平台，构建全局空间认知与系统级协同能力。</td></tr>
+      </table>
+      <div class="note">命名说明：51World Model 是一套面向物理 AI 的完整解决方案，而非单一技术节点。整套方案覆盖"重建与生成、训练与部署、预测与规划"三大能力，其中具身机器人在孪生环境中的训练是关键环节之一。</div>
+    </section>
+
+    <!-- 应用场景 -->
+    <section class="blk" id="scenes">
+      <div class="kicker">SCENARIOS</div>
+      <div class="h2">已验证的物理 AI 应用场景</div>
+      <div class="lead">每个场景都有自己的空间结构、作业流程与安全边界，"合成数据 + 仿真练兵"方法论可跨场景复用。</div>
+      <div class="scenes">
+        <div class="scene"><div class="hd"><span class="d"></span>矿山 地下矿井<span class="star">最高优先级</span></div>
+          <p>掘进、巡检、救援高危环节，仿真预演重大安全事故，实现进场即用、稳定可靠。</p></div>
+        <div class="scene"><div class="hd"><span class="d"></span>智慧港口</div>
+          <p>对接码头 TOS 与设备数据，多装备协同与 HIL 验证，支撑感知—规划—控制闭环。</p></div>
+        <div class="scene"><div class="hd"><span class="d"></span>智慧农业</div>
+          <p>农机 HIL 仿真与参数化场景生成，解决田间采集贵、季节变化大、长尾工况多。</p></div>
+        <div class="scene"><div class="hd"><span class="d"></span>数字工厂</div>
+          <p>产线虚实映射与实时同步，精准追溯物料流向、预判设备故障。</p></div>
+        <div class="scene"><div class="hd"><span class="d"></span>低空经济</div>
+          <p>复杂空域下的感知与决策推演，低成本、高并发演练长尾风险。</p></div>
+        <div class="scene"><div class="hd"><span class="d"></span>应急防灾</div>
+          <p>高危场景反复预演，将不可控验证转为可控、可复现、可迭代。</p></div>
+      </div>
+    </section>
+
+    <!-- 接入方式 -->
+    <section class="blk" id="access">
+      <div class="kicker">INTEGRATION</div>
+      <div class="h2">面向全球客户的接入方式</div>
+      <div class="access">
+        <div class="c"><h4>API 接口</h4>
+          <p>标准化 RESTful 接口，快速对接重建、训练、评测与运营管控能力。</p>
+          <code>POST https://api.51world.com/v1/worldmodel/simulate
+Authorization: Bearer &lt;YOUR_API_KEY&gt;
+Content-Type: application/json</code></div>
+        <div class="c"><h4>SDK 接入</h4>
+          <p>多语言 SDK，将物理一致的环境状态与训练能力集成至自有系统。</p>
+          <code>pip install world-model-sdk
+from worldmodel import Client
+client = Client(api_key="YOUR_KEY")</code></div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-band">
+      <h2>让机器人在真实世界中负责任地干活</h2>
+      <p>通过物理 AI，打通具身智能从"表演"到"上岗"的最后一公里。</p>
+      <div class="btns">
+        <a class="p" href="#access">申请接入</a>
+        <a class="g" href="#modules">查看四大模块</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 页脚 -->
+<footer>
+  <div class="foot-in">
+    <div class="brand-f">
+      <div class="lg"><b>51</b>WORLD</div>
+      <p>致力于克隆地球 5.1 亿平方公里的物理 AI 公司。51World Model 为物理 AI 场景提供底层支撑，助力具身智能规模化落地。</p>
+    </div>
+    <div class="col"><h5>产品</h5>
+      <a href="#">AES 数字孪生基座</a><a href="#">WDP 开发者平台</a><a href="#">World Model 世界模型平台</a></div>
+    <div class="col"><h5>应用场景</h5>
+      <a href="#scenes">矿山 / 地下矿井</a><a href="#scenes">智慧港口</a><a href="#scenes">智慧农业</a><a href="#scenes">数字工厂</a></div>
+    <div class="col"><h5>关于</h5>
+      <a href="#">公司介绍</a><a href="#">新闻动态</a><a href="#access">联系我们</a><a href="#access">申请接入</a></div>
+  </div>
+  <div class="copy">京ICP备2020034816号　Copyright © 51WORLD　51World Model 物理AI世界模型平台</div>
+</footer>
+
+</body>
+</html>
